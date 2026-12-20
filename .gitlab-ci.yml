@@ -1,0 +1,21 @@
+# PLAN DE SECOURS GITLAB — sites web (quotidia-app.github.io et affermi-app.github.io). Voir SECOURS.md.
+# Utilisé par le projet GitLab quotidia-app.github.io via son réglage « CI/CD configuration file »
+# (coffre/gitlab-ci/site.yml@<espace>/Cultura-app), réglé tout seul par le robot GitHub « Secours — GitLab ».
+# Seulement si SECOURS = "1" : copie du site sur GitLab Pages (≈ 0,5 min par mise en ligne, 1 fois par semaine).
+# Adresse : https://<espace>.gitlab.io/<projet>/ (voir SECOURS.md : nom de domaine pour garder la même adresse).
+workflow:
+  rules:
+    - if: '$SECOURS == "1" && ($CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "web" || ($CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH))'
+    - when: never
+
+pages:
+  image: alpine:3.20
+  variables:
+    GIT_DEPTH: "1"
+  timeout: 10m
+  script:
+    - mkdir -p /tmp/public && cp -a . /tmp/public/ && rm -rf /tmp/public/.git /tmp/public/.gitlab-ci.yml && mv /tmp/public ./public
+    - echo "Site copié sur GitLab Pages"
+  artifacts:
+    paths:
+      - public
